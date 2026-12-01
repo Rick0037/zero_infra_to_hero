@@ -106,6 +106,9 @@ int main(int argc, char** argv) {
             std::cerr << "enqueueV3 failed\n";
             std::exit(1);
         }
+        // 注意: hLogits 是 pageable 内存, D2H 到 pageable 时 Async 实际会阻塞到拷贝完成;
+        // 真异步需 cudaHostAlloc 的 pinned 内存。Jetson Orin 等统一内存平台上,
+        // 可用 cudaHostAlloc 缓冲直接绑定 logits 输出, 省掉这次拷贝 (零拷贝)
         CUDA_CHECK(cudaMemcpyAsync(hLogits.data(), dLogits.p, kVocab * sizeof(float),
                                    cudaMemcpyDeviceToHost, stream));
         CUDA_CHECK(cudaStreamSynchronize(stream));
@@ -115,16 +118,22 @@ int main(int argc, char** argv) {
     };
 
     // 3. Prefill: 整段 prompt 一次前向, 建立 KV cache
+    //    pastLen=0 表示无历史 KV; 引擎只输出 prompt 最后位置的 logits,
+    //    argmax 得到的就是第 1 个生成 token; 此后 KV 长度 = prompt 长度
     int pastLen = (int)prompt.size();
     int32_t token = runStep(prompt.data(), (int)prompt.size(), /*pastLen=*/0);
 
     // 4. Decode: 每步只喂 1 个新 token, 复用历史 KV (增量, 非全量重算)
+    //    每步计算量 O(1) token × O(pastLen) attention, 而非重算整段序列;
+    //    KV cache 用空间换时间, 这也是显存随生成长度线性增长的原因
     std::vector<int32_t> out;
+    // 双重上限: 最多生成 256 个新 token, 且总序列长 (prompt+生成) 不超过 kMaxSeq
     for (int t = 0; t < 256 && pastLen < kMaxSeq; ++t) {
-        if (token == kEos) break;
+        if (token == kEos) break;  // 模型输出结束符, 提前停止
         out.push_back(token);
+        // 喂上一步的 token, 带上 pastLen 长度的历史 KV, 得到下一个 token
         token = runStep(&token, 1, pastLen);
-        ++pastLen;
+        ++pastLen;  // 本步 token 的 KV 已追加进 cache, 历史长度 +1
     }
 
     // 5. 输出 token ids (实际送 tokenizer decode 成文本)
