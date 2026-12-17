@@ -21,13 +21,24 @@
 | Jetson Thor | JetPack | 7.1 | 2026-01 | 24.04 | 13.0.0 | 随 Toolkit | sm_110 | 2.10a0–2.15a0（NGC 25.12–26.11） | NGC 内含 libtorch，C++ 使用需验证 |
 | Jetson Thor | JetPack | 7.2 | 2026-06 | 24.04 | 13.2.1 | 随 Toolkit | sm_110 | PyTorch 官方 cu132 AArch64 wheel，见注 | wheel 内含 libtorch，C++ 使用需验证 |
 
+### CUDA Toolkit 版本差异
+
+| 平台与软件栈 | CUDA | 主要区别 |
+|---|---|---|
+| DRIVE Orin / DriveOS 6.0.10 | 11.4.30 | DriveOS 6 的 Orin 工具链，API/编译器较旧 |
+| Jetson Orin / JP5.1.4 | 11.4.19 | 同为 11.4，但属于 Jetson 包；与 DriveOS 的小版本/补丁不同 |
+| Jetson Orin / JP6.0 | 12.2.12 | 升级到 CUDA 12；JetPack 6 首个生产工具链，支持 Ubuntu 22.04 |
+| Jetson Orin / JP6.1、6.2 | 12.6.10 | 编译器/库更新；两个 JP 版本的 Toolkit 相同，差异主要在 L4T 和其他 SDK |
+| Jetson Orin / JP7.2 | 13.2.1 | 编译器/库更新，Orin 仍使用 sm_87 |
+| DRIVE Thor / DriveOS 7.0.3 | 12.8 | 增加 Blackwell/sm_101 支持；使用 DriveOS target 库 |
+| DRIVE Thor / DriveOS 7.2.5 | 13.3 | 面向 DriveOS Thor/sm_110，编译器与库更新 |
+| Jetson Thor / JP7.0、7.1 | 13.0.0 | 支持 Thor sm_110/Arm SBSA，移除旧架构支持；两个 JP 版本的 Toolkit 相同 |
+| Jetson Thor / JP7.2 | 13.2.1 | 与 Orin 共用 JP7.2 工具链，Thor 使用 sm_110 |
+
 注：
-- 发布时间为对应版本的 GA / 主要发布年月（DriveOS 以公开公告/下载页为准，JetPack 以 L4T 发布为准）。
-- JetPack 7.0/7.1 只支持 Thor；Orin 从 JetPack 7.2 才加入 JetPack 7。
-- DRIVE Thor 7.0.3 的 deviceQuery 记录为 CC 10.1，对应 sm_101；Jetson Thor 和 DriveOS 7.2 的支持矩阵使用 sm_110。实际以设备的 deviceQuery 和 `nvcc --list-gpu-arch` 为准。
-- nvcc 与 CUDA Toolkit 属于同一发布线，但完整构建号不一定等于 Toolkit 包版本，具体以 `nvcc --version` 为准。
-- DriveOS 7.2.5 公开下载页只列 Thor；Orin 的 DriveOS 生产版本停留在 6.0.x。
-- JetPack 7.2 可使用 PyTorch 官方 cu132 AArch64 wheel（官方索引提供 2.12、2.13 等版本，按 Python 版本选择）；NVIDIA 的 PyTorch for Jetson 兼容表尚未列出 JetPack 7.2。
+- JetPack 7.0/7.1 和 DriveOS 7.2.5 仅支持 Thor；Orin 从 JetPack 7.2 加入，DriveOS 停留在 6.0.x。
+- DRIVE Thor 7.0.3 使用 sm_101；Jetson Thor 和 DriveOS 7.2 使用 sm_110。实际以 deviceQuery 和 `nvcc --list-gpu-arch` 为准。
+- JP7.2 的 PyTorch 使用官方 cu132 AArch64 wheel；NVIDIA Jetson 兼容表尚未列出 JP7.2。
 
 ## 2. CMake
 
