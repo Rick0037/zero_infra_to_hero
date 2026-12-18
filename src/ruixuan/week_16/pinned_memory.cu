@@ -24,7 +24,7 @@ int main() {
     cudaHostAlloc((void**)&host_input, byte_count, cudaHostAllocDefault);
     cudaHostAlloc((void**)&host_output, byte_count, cudaHostAllocDefault);
 
-    for (int element_index = 0; element_index < byte_count; ++element_index) {
+    for (int element_index = 0; element_index < N; ++element_index) {
         host_input[element_index] = element_index;
     }
 
@@ -37,7 +37,7 @@ int main() {
     cudaStream_t stream;
     cudaStreamCreate(&stream);
     cudaMemcpyAsync(device_input, host_input, byte_count, cudaMemcpyHostToDevice, stream);
-    add_two<<<1, byte_count, 0, stream>>>(device_input, device_output, byte_count);
+    add_two<<<1, N, 0, stream>>>(device_input, device_output, N);
     // 把 device_output 的 byte_count 字节异步拷贝到 pinned host_output，并排在当前 stream 的 kernel
     // 后执行。
     cudaMemcpyAsync(host_output, device_output, byte_count, cudaMemcpyDeviceToHost, stream);
@@ -45,7 +45,7 @@ int main() {
     // 等待该 stream 中的 H2D、kernel、D2H 全部完成。
     cudaStreamSynchronize(stream);
 
-    for (int element_index = 0; element_index < byte_count; ++element_index) {
+    for (int element_index = 0; element_index < N; ++element_index) {
         std::printf("%.1f ", host_output[element_index]);
     }
     std::printf("\n");
