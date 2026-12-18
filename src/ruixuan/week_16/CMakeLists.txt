@@ -46,6 +46,14 @@ target_link_libraries(
     -lcudart
     -lcudadevrt)
 
+add_executable(2_warp_level_reduce
+    2_warp_level_reduce.cu
+)
+target_link_libraries(
+    2_warp_level_reduce PUBLIC
+    -lcudart
+    -lcudadevrt)
+
 
 add_executable(1_vector_add
     1_vector_add.cu
