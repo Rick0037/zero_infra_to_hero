@@ -71,6 +71,14 @@ target_link_libraries(
     -lcudadevrt)
 
 
+add_executable(5_reduce
+    5_reduce.cu
+)
+target_link_libraries(
+    5_reduce PUBLIC
+    -lcudart
+    -lcudadevrt)
+
 add_executable(1_vector_add
     1_vector_add.cu
 )
