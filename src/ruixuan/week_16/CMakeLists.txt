@@ -62,6 +62,14 @@ target_link_libraries(
     -lcudart
     -lcudadevrt)
 
+add_executable(4_transpose
+    4_transpose.cu
+)
+target_link_libraries(
+    4_transpose PUBLIC
+    -lcudart
+    -lcudadevrt)
+
 
 add_executable(1_vector_add
     1_vector_add.cu
