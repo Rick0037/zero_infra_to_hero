@@ -79,6 +79,14 @@ target_link_libraries(
     -lcudart
     -lcudadevrt)
 
+add_executable(6_softmax
+    6_softmax.cu
+)
+target_link_libraries(
+    6_softmax PUBLIC
+    -lcudart
+    -lcudadevrt)
+
 add_executable(1_vector_add
     1_vector_add.cu
 )
