@@ -45,3 +45,13 @@ target_link_libraries(
     pinned_memory PUBLIC
     -lcudart
     -lcudadevrt)
+
+
+add_executable(1_vector_add
+    1_vector_add.cu
+)
+target_link_libraries(
+    1_vector_add PUBLIC
+    -lcudart
+    -lcudadevrt)
+
