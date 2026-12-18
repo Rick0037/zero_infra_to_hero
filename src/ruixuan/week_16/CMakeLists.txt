@@ -54,6 +54,14 @@ target_link_libraries(
     -lcudart
     -lcudadevrt)
 
+add_executable(3_vector_copy
+    3_vector_copy.cu
+)
+target_link_libraries(
+    3_vector_copy PUBLIC
+    -lcudart
+    -lcudadevrt)
+
 
 add_executable(1_vector_add
     1_vector_add.cu
